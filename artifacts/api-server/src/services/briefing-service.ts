@@ -194,6 +194,12 @@ function makeClusters(
 }
 
 function candidateFor(cluster: ArticleCluster): BriefingCandidate {
+  const selectedArticles = cluster.continuity
+    ? [...new Map([
+        ...cluster.articles.slice(0, 2),
+        ...(cluster.articles.length > 2 ? [cluster.articles[cluster.articles.length - 1]] : []),
+      ].map((article) => [article.id, article])).values()]
+    : cluster.articles.slice(0, 2);
   return {
     id: cluster.id,
     category: cluster.category,
@@ -201,7 +207,7 @@ function candidateFor(cluster: ArticleCluster): BriefingCandidate {
     sourceCount: cluster.sourceCount,
     categories: [...cluster.categories],
     continuity: cluster.continuity,
-    sources: cluster.articles.slice(0, 2).map((article) => ({
+    sources: selectedArticles.map((article) => ({
       title: article.title,
       source: article.source,
       description: article.description.slice(0, 180),
