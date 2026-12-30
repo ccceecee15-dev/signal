@@ -10,7 +10,13 @@ router.get("/atlas",async(req,res):Promise<void>=>{
 });
 router.post("/atlas/refresh",async(req,res):Promise<void>=>{
   if(req.body?.confirmed!==true){res.status(400).json({error:"Refresh requires explicit confirmation."});return;}
-  try {res.json(await getOrRefreshAtlas(true));}
-  catch(error){req.log.error({err:error},"[Atlas] Manual refresh failed");res.status(502).json({error:error instanceof Error?error.message:"Atlas refresh failed."});}
+  try {
+    const current=await readAtlasSnapshot();
+    if(current&&Date.now()-Date.parse(current.generatedAt)<15*60*1000){
+      res.status(429).json({error:"Atlas was refreshed recently. Please wait at least 15 minutes before another manual refresh."});
+      return;
+    }
+    res.json(await getOrRefreshAtlas(true));
+  } catch(error){req.log.error({err:error},"[Atlas] Manual refresh failed");res.status(502).json({error:error instanceof Error?error.message:"Atlas refresh failed."});}
 });
 export default router;
