@@ -21,9 +21,17 @@ const issueDefs = [
   {id:"taiwan",name:"Taiwan Strait",region:"East Asia",lat:23.7,lon:121.0,terms:["taiwan","taipei","taiwan strait"],summary:"Cross-strait relations, regional security and diplomacy."},
   {id:"myanmar",name:"Myanmar crisis",region:"Southeast Asia",lat:19.0,lon:96.0,terms:["myanmar","burma","yangon"],summary:"Conflict and political upheaval following the 2021 military coup."},
   {id:"sahel",name:"Sahel security",region:"West Africa",lat:16.0,lon:0.0,terms:["sahel","mali","burkina faso","niger"],summary:"Regional insecurity, displacement and governance challenges."},
-  {id:"india",name:"India",region:"South Asia",lat:20.6,lon:78.9,terms:["india","new delhi","bengaluru","bangalore"],summary:"Major political, economic, social and technology developments across India."},
+  {id:"bengaluru",name:"Bengaluru",region:"Karnataka, India",lat:12.9716,lon:77.5946,terms:["bengaluru","bangalore"],summary:"Local developments in Bengaluru, from civic policy and infrastructure to technology and the economy."},
+  {id:"india",name:"India",region:"South Asia",lat:20.6,lon:78.9,terms:["india","new delhi"],summary:"Major political, economic, social and technology developments across India."},
   {id:"climate",name:"Climate & extreme weather",region:"Global",lat:8,lon:15,terms:["climate","heatwave","drought","flood","emissions"],summary:"Climate impacts, extreme weather and the transition to lower emissions."},
 ];
+function isoDate(value:unknown):string|null {
+  if(!value)return null;
+  const raw=String(value);
+  const match=raw.match(/^(\\d{4})(\\d{2})(\\d{2})T?(\\d{2})(\\d{2})(\\d{2})Z?$/);
+  const date=match?new Date(Date.UTC(Number(match[1]),Number(match[2])-1,Number(match[3]),Number(match[4]),Number(match[5]),Number(match[6]))):new Date(raw);
+  return Number.isNaN(date.getTime())?null:date.toISOString();
+}
 function issueFor(text:string) {
   const value=text.toLowerCase();
   return issueDefs.find(issue=>issue.terms.some(term=>value.includes(term))) ?? null;
@@ -40,7 +48,7 @@ async function gdeltSignals():Promise<AtlasSignal[]> {
   return rows.flatMap((row:any)=>{
     const title=String(row.title??""); const issue=issueFor(`${title} ${row.domain??""}`);
     if(!issue||!row.url) return [];
-    return [{id:`gdelt:${String(row.url)}`,title,url:String(row.url),source:String(row.domain??"GDELT indexed source"),publishedAt:row.seendate?String(row.seendate):null,kind:"reporting" as const,region:issue.region,lat:issue.lat,lon:issue.lon,issueId:issue.id,excerpt:row.snippet?String(row.snippet):undefined}];
+    return [{id:`gdelt:${String(row.url)}`,title,url:String(row.url),source:String(row.domain??"GDELT indexed source"),publishedAt:isoDate(row.seendate),kind:"reporting" as const,region:issue.region,lat:issue.lat,lon:issue.lon,issueId:issue.id,excerpt:row.snippet?String(row.snippet):undefined}];
   });
 }
 async function rssSignals():Promise<AtlasSignal[]> {
@@ -63,7 +71,7 @@ async function blueskySignals():Promise<AtlasSignal[]> {
       const uri=String(post.uri??""); const parts=uri.split("/");
       const handle=String(post.author?.handle??""); const rkey=parts[parts.length-1];
       const url=handle&&rkey?`https://bsky.app/profile/${handle}/post/${rkey}`:uri;
-      return [{id:`bluesky:${uri}`,title:text.slice(0,240),url,source:`Bluesky · @${handle}`,publishedAt:post.record?.createdAt??null,kind:"conversation" as const,region:issue.region,lat:issue.lat,lon:issue.lon,issueId:issue.id}];
+      return [{id:`bluesky:${uri}`,title:text.slice(0,240),url,source:`Bluesky · @${handle}`,publishedAt:isoDate(post.record?.createdAt),kind:"conversation" as const,region:issue.region,lat:issue.lat,lon:issue.lon,issueId:issue.id}];
     });
   }));
   return results.flatMap(result=>result.status==="fulfilled"?result.value:[]);
