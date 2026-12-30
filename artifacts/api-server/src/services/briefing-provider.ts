@@ -32,6 +32,14 @@ const ModelResponse = z.object({
       relevanceScore: z.number().min(0).max(100),
     }),
   ).max(12),
+  narrativeSegments: z.array(
+    z.object({
+      id: z.string().min(1),
+      text: z.string().trim().min(1).max(700),
+      topic: z.string().trim().min(1).max(80),
+      candidateIds: z.array(z.string()).min(1),
+    }),
+  ).min(1).max(12),
 });
 
 export class BriefingConfigurationError extends Error {
