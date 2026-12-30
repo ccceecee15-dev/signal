@@ -8,6 +8,7 @@ import {
   BriefingProviderError,
 } from "../services/briefing-provider";
 import { briefingService } from "../services/briefing-service";
+import { readAtlasSnapshot } from "../services/atlas-service";
 
 const router: IRouter = Router();
 
@@ -26,8 +27,8 @@ router.get("/briefing", (_req, res): void => {
 router.post("/briefing/refresh", async (req, res): Promise<void> => {
   req.log.info("[Briefing] Manual refresh requested");
   if (!refreshInFlight) {
-    refreshInFlight = getNewsFeedData(true)
-      .then(({ articles }) => briefingService.generate(articles))
+    refreshInFlight = Promise.all([getNewsFeedData(true), readAtlasSnapshot()])
+      .then(([{ articles }, atlas]) => briefingService.generate(articles, atlas))
       .then((briefing) => {
         latestBriefing = briefing;
         return briefing;
