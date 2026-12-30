@@ -115,8 +115,27 @@ export class OpenAICompatibleBriefingProvider implements BriefingProvider {
     }
 
     if (!response.ok) {
+      const responseText = await response.text();
+      let providerMessage = "";
+      try {
+        const errorPayload = JSON.parse(responseText) as {
+          error?: { message?: unknown } | string;
+        };
+        const errorValue = errorPayload.error;
+        providerMessage =
+          typeof errorValue === "string"
+            ? errorValue
+            : typeof errorValue?.message === "string"
+              ? errorValue.message
+              : "";
+      } catch {
+        // Ignore non-JSON provider error bodies; never log request headers or the API key.
+      }
+      const detail = providerMessage
+        ? ` ${providerMessage.slice(0, 500)}`
+        : "";
       throw new BriefingProviderError(
-        `AI provider returned HTTP ${response.status}.`,
+        `AI provider returned HTTP ${response.status}.${detail}`,
       );
     }
 
