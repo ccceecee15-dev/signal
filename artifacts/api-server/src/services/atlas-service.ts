@@ -74,6 +74,12 @@ async function blueskySignals():Promise<AtlasSignal[]> {
       return [{id:`bluesky:${uri}`,title:text.slice(0,240),url,source:`Bluesky · @${handle}`,publishedAt:isoDate(post.record?.createdAt),kind:"conversation" as const,region:issue.region,lat:issue.lat,lon:issue.lon,issueId:issue.id}];
     });
   }));
+  const failed=results.filter(result=>result.status==="rejected");
+  if(failed.length===queries.length) {
+    const reason=failed[0].status==="rejected"?failed[0].reason:null;
+    throw new Error(`all ${queries.length} Bluesky searches failed: ${reason instanceof Error?reason.message:String(reason??"unknown error")}`);
+  }
+  if(failed.length) console.warn(`[Atlas] ${failed.length}/${queries.length} Bluesky searches failed`);
   return results.flatMap(result=>result.status==="fulfilled"?result.value:[]);
 }
 function dedupe(items:AtlasSignal[]) { const seen=new Set<string>(); return items.filter(item=>{const key=item.url.toLowerCase();if(seen.has(key))return false;seen.add(key);return true;}); }
