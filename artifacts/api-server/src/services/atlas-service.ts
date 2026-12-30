@@ -11,13 +11,15 @@ export type AtlasSnapshot = {
   conversations: AtlasSignal[]; issues: Array<{id:string;name:string;region:string;lat:number;lon:number;summary:string;reportCount:number;contextReportCount:number;conversationCount:number}>;
   sources: {gdelt: string; rss: string; bluesky: string}; warnings: string[];
 };
-const WEEK = 7 * 24 * 60 * 60 * 1000;\nconst CONTEXT_WINDOW = 30 * 24 * 60 * 60 * 1000;
+const WEEK = 7 * 24 * 60 * 60 * 1000;
+const CONTEXT_WINDOW = 30 * 24 * 60 * 60 * 1000;
 const storePath = path.join(process.cwd(), ".data", "atlas-snapshot.json");
 const issueDefs = [
   {id:"sudan",name:"Sudan conflict",region:"Northeast Africa",lat:15.5,lon:32.5,terms:["sudan","darfur","khartoum","rsf"] ,summary:"Conflict, displacement and humanitarian access across Sudan."},
   {id:"ukraine",name:"Russia–Ukraine war",region:"Eastern Europe",lat:49.0,lon:31.0,terms:["ukraine","kyiv","donbas","zelensky"],summary:"The war and its implications for European security and global markets."},
   {id:"palestine",name:"Israel–Palestine",region:"Eastern Mediterranean",lat:31.5,lon:34.5,terms:["gaza","palestine","israel","west bank"],summary:"Developments affecting civilians, security and regional diplomacy."},
-  {id:"cuba",name:"Cuba",region:"Caribbean",lat:21.5,lon:-79.5,terms:["cuba","havana","cubans","cuban government"],summary:"Political, economic and diplomatic developments affecting Cuba and the Caribbean."},\n  {id:"haiti",name:"Haiti instability",region:"Caribbean",lat:18.9,lon:-72.3,terms:["haiti","port-au-prince"],summary:"Security, governance and humanitarian conditions in Haiti."},
+  {id:"cuba",name:"Cuba",region:"Caribbean",lat:21.5,lon:-79.5,terms:["cuba","havana","cubans","cuban government"],summary:"Political, economic and diplomatic developments affecting Cuba and the Caribbean."},
+  {id:"haiti",name:"Haiti instability",region:"Caribbean",lat:18.9,lon:-72.3,terms:["haiti","port-au-prince"],summary:"Security, governance and humanitarian conditions in Haiti."},
   {id:"taiwan",name:"Taiwan Strait",region:"East Asia",lat:23.7,lon:121.0,terms:["taiwan","taipei","taiwan strait"],summary:"Cross-strait relations, regional security and diplomacy."},
   {id:"myanmar",name:"Myanmar crisis",region:"Southeast Asia",lat:19.0,lon:96.0,terms:["myanmar","burma","yangon"],summary:"Conflict and political upheaval following the 2021 military coup."},
   {id:"sahel",name:"Sahel security",region:"West Africa",lat:16.0,lon:0.0,terms:["sahel","mali","burkina faso","niger"],summary:"Regional insecurity, displacement and governance challenges."},
