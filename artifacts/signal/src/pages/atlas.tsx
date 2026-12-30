@@ -68,8 +68,9 @@ export function AtlasPage() {
           </svg>
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-3 text-[9px] text-muted-foreground"><span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-primary"/>Tracked issue</span><span>Markers indicate editorially tracked topics, not live conflict intensity.</span></div>
         </div>
-        <div className="mt-4 grid gap-2 sm:grid-cols-2">
-          {issues.map(issue=><button key={issue.id} onClick={()=>setSelectedId(issue.id)} className={`flex items-center justify-between gap-3 border px-3 py-3 text-left transition-colors ${selectedId===issue.id?'border-primary bg-primary/[.04]':'border-border hover:border-primary/50'}`}><span className="min-w-0"><span className="block text-[12px] font-medium">{issue.name}</span><span className="mt-1 block text-[10px] text-muted-foreground">{issue.region}</span></span><span className="shrink-0 text-[9px] uppercase tracking-wider text-muted-foreground">{issue.status}</span></button>)}
+        <label className="mt-4 flex items-center gap-2 border border-border px-3 py-2 text-muted-foreground"><Search size={13}/><input value={query} onChange={event=>setQuery(event.target.value)} placeholder="Find a tracked issue…" className="w-full bg-transparent text-[11px] text-foreground outline-none placeholder:text-muted-foreground"/></label>
+        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+          {visibleIssues.map(issue=><button key={issue.id} onClick={()=>setSelectedId(issue.id)} className={`flex items-center justify-between gap-3 border px-3 py-3 text-left transition-colors ${selectedId===issue.id?'border-primary bg-primary/[.04]':'border-border hover:border-primary/50'}`}><span className="min-w-0"><span className="block text-[12px] font-medium">{issue.name}</span><span className="mt-1 block text-[10px] text-muted-foreground">{issue.region}</span></span><span className="shrink-0 text-[9px] uppercase tracking-wider text-muted-foreground">{issue.status}</span></button>)}
         </div>
       </div>
 
