@@ -9,6 +9,7 @@ import { videos } from './data/mock';
 import { Shell } from './components/SignalUI';
 import { HomePage } from './pages/home';
 import { BriefingPage } from './pages/briefing';
+import { AtlasPage } from './pages/atlas';
 import { NewsPage, StoryPage } from './pages/news';
 import { VideoPage, VideosPage } from './pages/videos';
 import { ChannelsPage, SavedPage, SettingsPage } from './pages/library';
@@ -27,6 +28,7 @@ function App() {
     <RoutedErrorBoundary><Shell savedCount={savedStories.length+savedVideos.length}><Switch>
       <Route path="/" component={()=><HomePage savedStories={savedStories} toggleStory={toggleStory} watched={watched} toggleWatched={toggleWatched} savedVideos={savedVideos} toggleVideo={toggleVideo}/>} />
       <Route path="/briefing" component={BriefingPage} />
+      <Route path="/atlas" component={AtlasPage} />
       <Route path="/news" component={()=><NewsPage saved={savedStories} toggle={toggleStory}/>} />
       <Route path="/news/category/:category" component={()=><NewsPage saved={savedStories} toggle={toggleStory}/>} />
       <Route path="/news/:storyId" component={()=><StoryPage saved={savedStories} toggle={toggleStory}/>} />
