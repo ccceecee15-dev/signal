@@ -1,11 +1,10 @@
 import { createHash } from "node:crypto";
 import type {
-  BriefingResponse,
   BriefingStory,
   NewsArticle,
   NewsCategory,
 } from "@workspace/api-zod";
-import { NarrativeBriefingResponseSchema } from "@workspace/api-zod";
+import { NarrativeBriefingResponseSchema, type NarrativeBriefingResponse } from "@workspace/api-zod";
 import {
   BriefingConfigurationError,
   OpenAICompatibleBriefingProvider,
@@ -164,7 +163,7 @@ export class BriefingService {
     private readonly provider: BriefingProvider = new OpenAICompatibleBriefingProvider(),
   ) {}
 
-  async generate(articles: NewsArticle[]): Promise<BriefingResponse> {
+  async generate(articles: NewsArticle[]): Promise<NarrativeBriefingResponse> {
     const generatedAt = new Date();
     const clusters = makeClusters(articles, generatedAt)
       .sort((left, right) => right.signalScore - left.signalScore)
