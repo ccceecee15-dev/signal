@@ -52,12 +52,24 @@ export class BriefingProviderError extends Error {
   }
 }
 
+export type GeneratedNarrativeSegment = {
+  id: string;
+  text: string;
+  topic: string;
+  candidateIds: string[];
+};
+
+export type GeneratedBriefingContent = {
+  stories: GeneratedStory[];
+  narrativeSegments: GeneratedNarrativeSegment[];
+};
+
 export interface BriefingProvider {
-  summarize(candidates: BriefingCandidate[]): Promise<GeneratedStory[]>;
+  summarize(candidates: BriefingCandidate[]): Promise<GeneratedBriefingContent>;
 }
 
 export class OpenAICompatibleBriefingProvider implements BriefingProvider {
-  async summarize(candidates: BriefingCandidate[]): Promise<GeneratedStory[]> {
+  async summarize(candidates: BriefingCandidate[]): Promise<GeneratedBriefingContent> {
     const apiKey = process.env.AI_API_KEY;
     if (!apiKey) {
       throw new BriefingConfigurationError(
@@ -83,7 +95,7 @@ export class OpenAICompatibleBriefingProvider implements BriefingProvider {
             {
               role: "system",
               content:
-                "You are Signal's neutral news editor. You receive pre-clustered RSS headlines and short publisher-provided snippets, not full articles. Return JSON only, shaped as {stories:[{candidateId,title,summary,whyItMatters,relevanceScore}]}. Select at most 12 well-supported distinct stories and omit any cluster whose evidence is too thin. Never add facts, statistics, motives, or political judgments not supported by the supplied titles and snippets. Summary must be 2 or 3 concise factual sentences. whyItMatters must be one cautious sentence explaining plausible public relevance, not asserting an outcome. relevanceScore is a relative editorial signal from 0 to 100, not objective importance. Keep candidateId exactly as supplied.",
+                "You are Signal's neutral news editor. You receive pre-clustered RSS headlines and short publisher-provided snippets, not full articles. Return JSON only, shaped as {stories:[{candidateId,title,summary,whyItMatters,relevanceScore}],narrativeSegments:[{id,text,topic,candidateIds}]}. Select at most 8 well-supported distinct stories and omit clusters whose evidence is too thin. Also write a coherent daily news digest as 4 to 8 short narrative segments, together forming one or two paragraphs of roughly 150 to 250 words. Each segment should cover one development, have a concise topic label, and reference one or more candidate IDs from the supplied data. Include a balanced mix of major world affairs, India, economics/business, technology and society; include sport only for genuinely major events. Do not force categories when there is no significant story. Keep every sentence traceable to the candidate IDs that support it. Never add facts, statistics, motives, or political judgments not supported by the supplied titles and snippets. Mark uncertainty in the wording. Keep candidateId and candidateIds exactly as supplied. For stories, summary must be 2 or 3 concise factual sentences and whyItMatters one cautious sentence.",
             },
             {
               role: "user",
@@ -148,7 +160,7 @@ export class OpenAICompatibleBriefingProvider implements BriefingProvider {
         throw new Error("AI provider returned no text content.");
       }
       const parsed: unknown = JSON.parse(content);
-      return ModelResponse.parse(parsed).stories;
+      return ModelResponse.parse(parsed);
     } catch (error) {
       throw new BriefingProviderError(
         error instanceof Error
