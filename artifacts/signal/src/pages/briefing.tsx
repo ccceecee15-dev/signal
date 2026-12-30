@@ -233,6 +233,13 @@ export function BriefingPage() {
                   <div key={story.id} className="py-4">
                     <p className="text-[13px] font-medium leading-5">{story.title}</p>
                     <p className="mt-1.5 text-[12px] leading-6 text-muted-foreground">{story.summary}</p>
+                    <p className="mt-2 text-[11px] leading-5 text-foreground/80">{story.whyItMatters}</p>
+                    {story.firstPublishedAt && story.updatedAt &&
+                    new Date(story.updatedAt).getTime() - new Date(story.firstPublishedAt).getTime() > 24 * 60 * 60 * 1000 ? (
+                      <p className="mt-2 text-[9px] uppercase tracking-[.1em] text-muted-foreground">
+                        Ongoing · first reported {relativeTime(story.firstPublishedAt)}
+                      </p>
+                    ) : null}
                   </div>
                 ))}
               </div>
