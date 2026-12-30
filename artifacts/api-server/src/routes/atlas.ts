@@ -5,7 +5,7 @@ router.get("/atlas",async(req,res):Promise<void>=>{
   try {
     const snapshot=await readAtlasSnapshot();
     if(snapshot){res.json(snapshot);return;}
-    res.status(200).json({generatedAt:null,nextUpdateAt:null,reporting:[],conversations:[],issues:[],sources:{gdelt:"not fetched",rss:"not fetched",bluesky:"not fetched"},warnings:["The first weekly snapshot is being prepared."]});
+    res.status(200).json({generatedAt:null,nextUpdateAt:null,reporting:[],conversations:[],stories:[],issues:[],sources:{gdelt:"not fetched",rss:"not fetched",bluesky:"not fetched"},warnings:["The first weekly snapshot is being prepared."]});
   } catch(error){req.log.error({err:error},"[Atlas] Snapshot read failed");res.status(500).json({error:"Atlas snapshot unavailable."});}
 });
 router.post("/atlas/refresh",async(req,res):Promise<void>=>{
