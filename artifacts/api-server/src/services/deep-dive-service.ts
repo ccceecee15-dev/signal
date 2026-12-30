@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import type { NewsArticle } from "@workspace/api-zod";
 import { readAtlasSnapshot, type AtlasSignal, type AtlasStory } from "./atlas-service";
 import { getNewsArticle, getNewsFeedData } from "./news-service";
@@ -23,7 +22,7 @@ const CACHE_TTL = 7 * 24 * 60 * 60 * 1000;
 const MAX_EVIDENCE = 8;
 
 function tokens(value: string): Set<string> {
-  return new Set(value.toLowerCase().replace(/https?:\\/\\/\\S+/g, " ").replace(/[^a-z0-9 ]/g, " ").split(/\\s+/).filter(x => x.length > 2));
+  return new Set(value.toLowerCase().replace(/https?:\/\/\S+/g, " ").replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(x => x.length > 2));
 }
 function similarity(a: string, b: string): number {
   const left = tokens(a), right = tokens(b);
@@ -44,7 +43,7 @@ function storyEligible(story: AtlasStory, signals: AtlasSignal[]) {
 }
 function model() { return process.env.AI_RESEARCH_MODEL ?? process.env.AI_MODEL ?? "gpt-5.4-mini"; }
 
-async function generate(title: string, seed: ReturnType<typeof articleEvidence> | ReturnType<typeof atlasEvidence>, context: Array<ReturnType<typeof articleEvidence> | ReturnType<typeof atlasEvidence>>, key: string): Promise<DeepDive> {
+async function generate(title: string, seed: ReturnType<typeof articleEvidence> | ReturnType<typeof atlasEvidence>, context: Array<ReturnType<typeof articleEvidence> | ReturnType<typeof atlasEvidence>>): Promise<DeepDive> {
   const apiKey = process.env.AI_API_KEY;
   if (!apiKey) throw new Error("Deep Dive is not configured. Set AI_API_KEY on the server.");
   const endpoint = process.env.AI_API_URL ?? "https://api.openai.com/v1/chat/completions";
@@ -113,7 +112,7 @@ export async function getDeepDive(input: { articleId?: string; atlasStoryId?: st
   if (cached && cached.expiresAt > Date.now()) return cached.result;
   const existing = inFlight.get(cacheKey);
   if (existing) return existing;
-  const request = generate(title, seed!, related, createHash("sha256").update(cacheKey).digest("hex"))
+  const request = generate(title, seed!, related)
     .then(result => { cache.set(cacheKey, { expiresAt: Date.now() + CACHE_TTL, result }); return result; })
     .finally(() => inFlight.delete(cacheKey));
   inFlight.set(cacheKey, request);
