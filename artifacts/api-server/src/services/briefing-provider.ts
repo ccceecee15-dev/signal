@@ -66,7 +66,7 @@ export class OpenAICompatibleBriefingProvider implements BriefingProvider {
     }
 
     const endpoint = process.env.AI_API_URL ?? "https://api.openai.com/v1/chat/completions";
-    const model = process.env.AI_MODEL ?? "gpt-4o-mini";
+    const model = process.env.AI_MODEL ?? "gpt-5.4-mini";
     let response: Response;
     try {
       response = await fetch(endpoint, {
