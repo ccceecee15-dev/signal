@@ -5,7 +5,7 @@ import type {
   NewsArticle,
   NewsCategory,
 } from "@workspace/api-zod";
-import { RefreshBriefingResponse } from "@workspace/api-zod";
+import { NarrativeBriefingResponseSchema } from "@workspace/api-zod";
 import {
   BriefingConfigurationError,
   OpenAICompatibleBriefingProvider,
@@ -177,9 +177,9 @@ export class BriefingService {
     }
 
     const candidates = clusters.map(candidateFor);
-    const generatedStories = await this.provider.summarize(candidates);
+    const generatedContent = await this.provider.summarize(candidates);
     const clustersById = new Map(clusters.map((cluster) => [cluster.id, cluster]));
-    const stories: BriefingStory[] = generatedStories
+    const stories: BriefingStory[] = generatedContent.stories
       .filter((generated) => clustersById.has(generated.candidateId))
       .map((generated) => {
         const cluster = clustersById.get(generated.candidateId)!;
@@ -209,12 +209,26 @@ export class BriefingService {
       .sort((left, right) => right.signalScore - left.signalScore)
       .slice(0, maxBriefedStoryCount);
 
-    const response: BriefingResponse = {
+    const narrativeSegments = generatedContent.narrativeSegments
+      .map((segment) => ({
+        id: segment.id,
+        text: segment.text,
+        topic: segment.topic,
+        sourceArticleIds: [...new Set(
+          segment.candidateIds.flatMap((candidateId) =>
+            clustersById.get(candidateId)?.articles.map((article) => article.id) ?? [],
+          ),
+        )],
+      }))
+      .filter((segment) => segment.sourceArticleIds.length > 0);
+
+    const response = {
       generatedAt,
       topStories: stories.slice(0, topStoryCount),
       alsoHappening: stories.slice(topStoryCount),
+      narrativeSegments,
     };
-    return RefreshBriefingResponse.parse(response);
+    return NarrativeBriefingResponseSchema.parse(response);
   }
 }
 
