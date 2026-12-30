@@ -103,7 +103,7 @@ export class OpenAICompatibleBriefingProvider implements BriefingProvider {
             {
               role: "system",
               content:
-                "You are Signal's neutral news editor. You receive pre-clustered RSS headlines and short publisher-provided snippets, not full articles. Return JSON only, shaped as {stories:[{candidateId,title,summary,whyItMatters,relevanceScore}],narrativeSegments:[{id,text,topic,candidateIds}]}. Select at most 8 well-supported distinct stories and omit clusters whose evidence is too thin. Also write a coherent daily news digest as 4 to 8 short narrative segments, together forming one or two paragraphs of roughly 150 to 250 words. Each segment should cover one development, have a concise topic label, and reference one or more candidate IDs from the supplied data. Include a balanced mix of major world affairs, India, economics/business, technology and society; include sport only for genuinely major events. Do not force categories when there is no significant story. Keep every sentence traceable to the candidate IDs that support it, and include a story entry for every candidate referenced by a narrative segment so its source articles can be opened. Never add facts, statistics, motives, or political judgments not supported by the supplied titles and snippets. Mark uncertainty in the wording. Keep candidateId and candidateIds exactly as supplied. For stories, summary must be 2 or 3 concise factual sentences and whyItMatters one cautious sentence.",
+                "You are Signal's neutral news editor. You receive pre-clustered RSS headlines and short publisher-provided snippets, not full articles. Return JSON only, shaped as {stories:[{candidateId,title,summary,whyItMatters,relevanceScore}],narrativeSegments:[{id,text,topic,candidateIds}]}. Select at most 8 well-supported distinct stories and omit clusters whose evidence is too thin. Also write a coherent daily news digest as 4 to 8 short narrative segments, together forming one or two paragraphs of roughly 150 to 250 words. Each segment should cover one development, have a concise topic label, and reference one or more candidate IDs from the supplied data. Include a balanced mix of major world affairs, India, economics/business, technology and society; include sport only for genuinely major events. Do not force categories when there is no significant story. Keep every sentence traceable to the candidate IDs that support it, and include a story entry for every candidate referenced by a narrative segment so its source articles can be opened. CRITICAL: candidate IDs are internal metadata only. NEVER include candidate IDs, article IDs, UUIDs, hashes, square-bracketed references, or source citation codes in the human-readable text or topic fields. Put IDs only in candidateId and candidateIds fields. Never add facts, statistics, motives, or political judgments not supported by the supplied titles and snippets. Mark uncertainty in the wording. Keep candidateId and candidateIds exactly as supplied. For stories, summary must be 2 or 3 concise factual sentences and whyItMatters one cautious sentence.",
             },
             {
               role: "user",
@@ -168,7 +168,27 @@ export class OpenAICompatibleBriefingProvider implements BriefingProvider {
         throw new Error("AI provider returned no text content.");
       }
       const parsed: unknown = JSON.parse(content);
-      return ModelResponse.parse(parsed);
+      const validated = ModelResponse.parse(parsed);
+      const knownIds = candidates.map((candidate) => candidate.id);
+      const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\      const parsed: unknown = JSON.parse(content);
+      return ModelResponse.parse(parsed);");
+      const cleanNarrativeText = (value: string) => {
+        let clean = value;
+        for (const id of knownIds) {
+          clean = clean.replace(new RegExp(escapeRegExp(id), "gi"), "");
+        }
+        clean = clean.replace(/\\s*\\[[\\da-f-]{12,}(?:\\s*,\\s*[\\da-f-]{12,})*\\]/gi, "");
+        clean = clean.replace(/\\s{2,}/g, " ").trim();
+        return clean;
+      };
+      return {
+        ...validated,
+        narrativeSegments: validated.narrativeSegments.map((segment) => ({
+          ...segment,
+          text: cleanNarrativeText(segment.text),
+          topic: cleanNarrativeText(segment.topic),
+        })).filter((segment) => segment.text.length > 0),
+      };
     } catch (error) {
       throw new BriefingProviderError(
         error instanceof Error
