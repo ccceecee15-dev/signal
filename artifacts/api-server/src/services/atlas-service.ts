@@ -8,16 +8,16 @@ export type AtlasSignal = {
 };
 export type AtlasSnapshot = {
   generatedAt: string; nextUpdateAt: string; reporting: AtlasSignal[];
-  conversations: AtlasSignal[]; issues: Array<{id:string;name:string;region:string;lat:number;lon:number;summary:string;reportCount:number;conversationCount:number}>;
+  conversations: AtlasSignal[]; issues: Array<{id:string;name:string;region:string;lat:number;lon:number;summary:string;reportCount:number;contextReportCount:number;conversationCount:number}>;
   sources: {gdelt: string; rss: string; bluesky: string}; warnings: string[];
 };
-const WEEK = 7 * 24 * 60 * 60 * 1000;
+const WEEK = 7 * 24 * 60 * 60 * 1000;\nconst CONTEXT_WINDOW = 30 * 24 * 60 * 60 * 1000;
 const storePath = path.join(process.cwd(), ".data", "atlas-snapshot.json");
 const issueDefs = [
   {id:"sudan",name:"Sudan conflict",region:"Northeast Africa",lat:15.5,lon:32.5,terms:["sudan","darfur","khartoum","rsf"] ,summary:"Conflict, displacement and humanitarian access across Sudan."},
   {id:"ukraine",name:"Russia–Ukraine war",region:"Eastern Europe",lat:49.0,lon:31.0,terms:["ukraine","kyiv","donbas","zelensky"],summary:"The war and its implications for European security and global markets."},
   {id:"palestine",name:"Israel–Palestine",region:"Eastern Mediterranean",lat:31.5,lon:34.5,terms:["gaza","palestine","israel","west bank"],summary:"Developments affecting civilians, security and regional diplomacy."},
-  {id:"haiti",name:"Haiti instability",region:"Caribbean",lat:18.9,lon:-72.3,terms:["haiti","port-au-prince"],summary:"Security, governance and humanitarian conditions in Haiti."},
+  {id:"cuba",name:"Cuba",region:"Caribbean",lat:21.5,lon:-79.5,terms:["cuba","havana","cubans","cuban government"],summary:"Political, economic and diplomatic developments affecting Cuba and the Caribbean."},\n  {id:"haiti",name:"Haiti instability",region:"Caribbean",lat:18.9,lon:-72.3,terms:["haiti","port-au-prince"],summary:"Security, governance and humanitarian conditions in Haiti."},
   {id:"taiwan",name:"Taiwan Strait",region:"East Asia",lat:23.7,lon:121.0,terms:["taiwan","taipei","taiwan strait"],summary:"Cross-strait relations, regional security and diplomacy."},
   {id:"myanmar",name:"Myanmar crisis",region:"Southeast Asia",lat:19.0,lon:96.0,terms:["myanmar","burma","yangon"],summary:"Conflict and political upheaval following the 2021 military coup."},
   {id:"sahel",name:"Sahel security",region:"West Africa",lat:16.0,lon:0.0,terms:["sahel","mali","burkina faso","niger"],summary:"Regional insecurity, displacement and governance challenges."},
@@ -42,11 +42,11 @@ async function fetchJson(url:string, timeoutMs=18000):Promise<any> {
   return response.json();
 }
 async function gdeltSignals():Promise<AtlasSignal[]> {
-  const params=new URLSearchParams({query:"(Sudan OR Ukraine OR Gaza OR Israel OR Haiti OR Taiwan OR Myanmar OR Sahel OR India OR climate)",mode:"ArtList",format:"json",sort:"HybridRel",maxrecords:"250",timespan:"7d"});
+  const params=new URLSearchParams({query:"(Cuba OR Sudan OR Ukraine OR Gaza OR Israel OR Haiti OR Taiwan OR Myanmar OR Sahel OR India OR climate OR conflict OR election OR coup OR sanctions OR protest OR diplomacy OR humanitarian)",mode:"ArtList",format:"json",sort:"HybridRel",maxrecords:"250",timespan:"30d"});
   const data=await fetchJson(`https://api.gdeltproject.org/api/v2/doc/doc?${params}`);
   const rows=Array.isArray(data.articles)?data.articles:[];
   return rows.flatMap((row:any)=>{
-    const title=String(row.title??""); const issue=issueFor(`${title} ${row.domain??""}`);
+    const title=String(row.title??""); const issue=issueFor(`${title} ${row.snippet??""} ${row.domain??""}`);
     if(!issue||!row.url) return [];
     return [{id:`gdelt:${String(row.url)}`,title,url:String(row.url),source:String(row.domain??"GDELT indexed source"),publishedAt:isoDate(row.seendate),kind:"reporting" as const,region:issue.region,lat:issue.lat,lon:issue.lon,issueId:issue.id,excerpt:row.snippet?String(row.snippet):undefined}];
   });
@@ -95,9 +95,9 @@ export async function refreshAtlasSnapshot():Promise<AtlasSnapshot> {
     return [] as AtlasSignal[];
   });
   if(!gdelt.length&&!rss.length&&!bluesky.length) throw new Error("Atlas refresh failed: no sources returned data.");
-  const reporting=dedupe([...gdelt,...rss]).sort((a,b)=>String(b.publishedAt??"").localeCompare(String(a.publishedAt??""))).slice(0,300);
+  const reporting=dedupe([...gdelt,...rss]).filter(item=>!item.publishedAt||Date.now()-Date.parse(item.publishedAt)<=CONTEXT_WINDOW).sort((a,b)=>String(b.publishedAt??"").localeCompare(String(a.publishedAt??""))).slice(0,500);
   const conversations=dedupe(bluesky).sort((a,b)=>String(b.publishedAt??"").localeCompare(String(a.publishedAt??""))).slice(0,150);
-  const issues=issueDefs.map(issue=>({id:issue.id,name:issue.name,region:issue.region,lat:issue.lat,lon:issue.lon,summary:issue.summary,reportCount:reporting.filter(item=>item.issueId===issue.id).length,conversationCount:conversations.filter(item=>item.issueId===issue.id).length})).filter(issue=>issue.reportCount||issue.conversationCount);
+  const issues=issueDefs.map(issue=>({id:issue.id,name:issue.name,region:issue.region,lat:issue.lat,lon:issue.lon,summary:issue.summary,reportCount:reporting.filter(item=>item.issueId===issue.id&&item.publishedAt&&Date.now()-Date.parse(item.publishedAt)<=WEEK).length,contextReportCount:reporting.filter(item=>item.issueId===issue.id).length,conversationCount:conversations.filter(item=>item.issueId===issue.id).length})).filter(issue=>issue.reportCount||issue.conversationCount);
   const generatedAt=new Date().toISOString();
   const snapshot:AtlasSnapshot={generatedAt,nextUpdateAt:new Date(Date.now()+WEEK).toISOString(),reporting,conversations,issues,sources:{gdelt:gdelt.length?"ok":"unavailable",rss:rss.length?"ok":"unavailable",bluesky:bluesky.length?"ok":"unavailable"},warnings};
   await mkdir(path.dirname(storePath),{recursive:true});
