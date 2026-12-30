@@ -1,7 +1,6 @@
 import { Router, type IRouter } from "express";
 import {
-  GetBriefingResponse,
-  RefreshBriefingResponse,
+  NarrativeBriefingResponseSchema,
 } from "@workspace/api-zod";
 import { getNewsFeedData } from "../services/news-service";
 import {
@@ -12,15 +11,16 @@ import { briefingService } from "../services/briefing-service";
 
 const router: IRouter = Router();
 
-let latestBriefing = GetBriefingResponse.parse({
+let latestBriefing = NarrativeBriefingResponseSchema.parse({
   generatedAt: null,
   topStories: [],
   alsoHappening: [],
+  narrativeSegments: [],
 });
 let refreshInFlight: Promise<typeof latestBriefing> | undefined;
 
 router.get("/briefing", (_req, res): void => {
-  res.json(GetBriefingResponse.parse(latestBriefing));
+  res.json(NarrativeBriefingResponseSchema.parse(latestBriefing));
 });
 
 router.post("/briefing/refresh", async (req, res): Promise<void> => {
@@ -35,7 +35,7 @@ router.post("/briefing/refresh", async (req, res): Promise<void> => {
   }
 
   try {
-    res.json(RefreshBriefingResponse.parse(await refreshInFlight));
+    res.json(NarrativeBriefingResponseSchema.parse(await refreshInFlight));
   } catch (error) {
     req.log.error({ err: error }, "[Briefing] Refresh failed");
     const statusCode =
