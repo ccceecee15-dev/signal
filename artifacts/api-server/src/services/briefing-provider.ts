@@ -176,7 +176,7 @@ export class OpenAICompatibleBriefingProvider implements BriefingProvider {
           clean = clean.split(id).join("");
         }
         clean = clean.replace(/\s*\[[0-9a-f,\s-]{16,}\]/gi, "");
-        clean = clean.replace(/\\s{2,}/g, " ").trim();
+        clean = clean.replace(/\s{2,}/g, " ").trim();
         return clean;
       };
       return {
