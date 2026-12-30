@@ -450,3 +450,11 @@ button { cursor: pointer; }
     inset: -1px;
   }
 }
+
+/* Atlas MapLibre marker styling */
+.atlas-map .maplibregl-ctrl-group { border: 1px solid hsl(var(--border)); border-radius: 3px; box-shadow: none; }
+.atlas-map .maplibregl-ctrl button { width: 30px; height: 30px; }
+.atlas-map-marker { display: grid; width: 24px; height: 24px; place-items: center; border: 0; border-radius: 999px; background: transparent; cursor: pointer; }
+.atlas-map-marker span { display: block; width: 10px; height: 10px; border: 2px solid white; border-radius: 999px; background: hsl(var(--primary)); box-shadow: 0 0 0 5px hsl(var(--primary) / .22); }
+.atlas-map-marker.is-selected span { width: 15px; height: 15px; box-shadow: 0 0 0 7px hsl(var(--primary) / .25), 0 0 0 13px hsl(var(--primary) / .1); }
+.atlas-map-marker:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 3px; }
