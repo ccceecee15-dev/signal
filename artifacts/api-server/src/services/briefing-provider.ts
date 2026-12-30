@@ -116,7 +116,7 @@ export class OpenAICompatibleBriefingProvider implements BriefingProvider {
                   categories: candidate.categories,
                   signalScore: candidate.signalScore,
                   continuity: candidate.continuity,
-                  sources: candidate.sources.slice(0, 2).map((source) => ({
+                  sources: candidate.sources.slice(0, 3).map((source) => ({
                     title: source.title,
                     publication: source.source,
                     snippet: source.description.slice(0, 220),
