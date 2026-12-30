@@ -77,8 +77,7 @@ export class OpenAICompatibleBriefingProvider implements BriefingProvider {
         },
         body: JSON.stringify({
           model,
-          temperature: 0.2,
-          max_tokens: 5_000,
+          max_completion_tokens: 5_000,
           response_format: { type: "json_object" },
           messages: [
             {
