@@ -63,7 +63,7 @@ const stop = new Set(["the","and","for","with","from","that","this","after","ove
 function isoDate(value:unknown):string|null { if(!value)return null;const raw=String(value);const match=raw.match(/^(\d{4})(\d{2})(\d{2})T?(\d{2})(\d{2})(\d{2})Z?$/);const date=match?new Date(Date.UTC(+match[1],+match[2]-1,+match[3],+match[4],+match[5],+match[6])):new Date(raw);return Number.isNaN(date.getTime())?null:date.toISOString(); }
 function locate(text:string):Location {
   const value=text.toLowerCase();
-  const matches=locations.filter(location=>location.aliases.some(alias=>new RegExp(`(^|[^a-z])${alias.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\$&")}([^a-z]|$)`,"i").test(value)));
+  const matches=locations.filter(location=>location.aliases.some(alias=>value.includes(alias)));
   const indiaLocal=matches.filter(item=>item.region==="India"||item.region.endsWith(", India"));
   return indiaLocal.sort((a,b)=>Math.max(...b.aliases.map(x=>x.length))-Math.max(...a.aliases.map(x=>x.length)))[0]
     ?? matches.sort((a,b)=>Math.max(...b.aliases.map(x=>x.length))-Math.max(...a.aliases.map(x=>x.length)))[0]
