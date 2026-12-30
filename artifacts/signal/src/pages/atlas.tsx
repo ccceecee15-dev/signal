@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowUpRight, BookOpen, Clock3, Globe2, MapPin, Radio, Search } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Globe2, MapPin, Radio, Search } from 'lucide-react';
 import { useGetNews } from '@workspace/api-client-react';
 import { Eyebrow, formatPublishedTime } from '../components/SignalUI';
 
