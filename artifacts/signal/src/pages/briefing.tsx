@@ -175,41 +175,64 @@ export function BriefingPage() {
       ) : null}
 
       {!briefingQuery.isLoading && briefing?.narrativeSegments?.length ? (
-        <section aria-labelledby="heading-daily-narrative" className="max-w-[900px]">
-          <div className="mb-5 flex items-center justify-between border-b border-border pb-3">
+        <section aria-labelledby="heading-daily-narrative" className="max-w-[780px]">
+          <div className="mb-7 flex items-center justify-between border-b border-border pb-3">
             <h2 id="heading-daily-narrative" className="text-[10px] font-semibold uppercase tracking-[.15em]">Today’s briefing</h2>
             <span className="text-[10px] text-muted-foreground">{briefing.narrativeSegments.length} linked developments</span>
           </div>
-          <div className="serif text-[21px] leading-[1.75] text-foreground sm:text-[24px] sm:leading-[1.75]" data-testid="daily-narrative">
-            {briefing.narrativeSegments.map((segment, index) => (
-              <span key={segment.id}>
-                {index > 0 ? ' ' : ''}
-                <button
-                  type="button"
-                  onClick={() => setActiveSegmentId(segment.id)}
-                  className="rounded-sm text-left decoration-primary/60 decoration-1 underline underline-offset-[5px] transition-colors hover:bg-primary/5 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-                  aria-label={`Show sources for ${segment.topic}`}
-                  data-testid={`briefing-segment-${segment.id}`}
-                >
-                  {segment.text}
-                </button>
-              </span>
-            ))}
+
+          <div className="space-y-7 sm:space-y-8" data-testid="daily-narrative">
+            {briefing.narrativeSegments.map((segment, index) => {
+              const sourceCount = segment.sourceArticleIds.filter((id) => sourceById.has(id)).length;
+              return (
+                <article key={segment.id} className="group">
+                  <div className="mb-2 flex items-center gap-3">
+                    <span className="text-[10px] font-semibold tabular-nums tracking-[.12em] text-primary/75">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                    <span className="h-px w-5 bg-border" />
+                    <span className="text-[10px] font-semibold uppercase tracking-[.13em] text-muted-foreground">
+                      {segment.topic}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveSegmentId(segment.id)}
+                    className="serif block max-w-[740px] text-left text-[19px] leading-[1.72] tracking-[-.018em] text-foreground decoration-primary/40 underline decoration-dotted underline-offset-[5px] transition-colors hover:text-primary focus-visible:rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary sm:text-[21px] sm:leading-[1.75]"
+                    aria-label={`Show sources for ${segment.topic}`}
+                    data-testid={`briefing-segment-${segment.id}`}
+                  >
+                    {segment.text}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveSegmentId(segment.id)}
+                    className="mt-3 inline-flex items-center gap-1.5 text-[10px] font-medium text-muted-foreground transition-colors hover:text-primary"
+                    aria-label={`Read ${sourceCount} sources for ${segment.topic}`}
+                  >
+                    <BookOpen size={11} />
+                    {sourceCount} {sourceCount === 1 ? 'source' : 'sources'}
+                    <ArrowUpRight size={10} />
+                  </button>
+                </article>
+              );
+            })}
           </div>
-          <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-4 text-[10px] text-muted-foreground">
+
+          <div className="mt-9 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-4 text-[10px] text-muted-foreground">
             <span>{new Set(briefing.narrativeSegments.flatMap((segment) => segment.sourceArticleIds)).size} source articles</span>
             <span>·</span>
             <span>Generated {relativeTime(briefing.generatedAt)}</span>
-            <span className="ml-auto inline-flex items-center gap-1"><BookOpen size={12} /> Select an underlined passage to explore its sources</span>
+            <span className="ml-auto">Select a passage to explore its sources</span>
           </div>
           {briefing.alsoHappening.length ? (
             <div className="mt-12 border-t border-border pt-5">
               <h2 className="text-[10px] font-semibold uppercase tracking-[.15em]">Also in the news</h2>
               <div className="mt-2 divide-y divide-border">
                 {briefing.alsoHappening.map((story) => (
-                  <div key={story.id} className="py-3">
-                    <p className="text-[12px] font-medium">{story.title}</p>
-                    <p className="mt-1 text-[11px] leading-5 text-muted-foreground">{story.summary}</p>
+                  <div key={story.id} className="py-4">
+                    <p className="text-[13px] font-medium leading-5">{story.title}</p>
+                    <p className="mt-1.5 text-[12px] leading-6 text-muted-foreground">{story.summary}</p>
                   </div>
                 ))}
               </div>
