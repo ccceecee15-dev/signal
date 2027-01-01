@@ -178,6 +178,10 @@ export class OpenAICompatibleBriefingProvider implements BriefingProvider {
           clean = clean.split(id).join("");
         }
         clean = clean.replace(/\s*\[[0-9a-f,\s-]{16,}\]/gi, "");
+        // Models sometimes leak their internal source-mapping note into the prose.
+        clean = clean.replace(/<u>\s*Candidate IDs:\s*[\s\S]*?<\/u>/gi, "");
+        clean = clean.replace(/\bCandidate IDs:\s*[^\n<]*/gi, "");
+        clean = clean.replace(/<\/?u>/gi, "");
         clean = clean.replace(/\s{2,}/g, " ").trim();
         return clean;
       };
