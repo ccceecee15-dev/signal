@@ -14,3 +14,5 @@ export const NarrativeBriefingResponseSchema = GetBriefingResponse.extend({
 
 export type BriefingNarrativeSegment = z.infer<typeof BriefingNarrativeSegmentSchema>;
 export type NarrativeBriefingResponse = z.infer<typeof NarrativeBriefingResponseSchema>;
+
+export type BriefingStory = z.infer<typeof GetBriefingResponse>["topStories"][number];
