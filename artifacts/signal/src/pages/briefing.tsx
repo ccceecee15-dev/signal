@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { formatDistanceToNowStrict } from 'date-fns';
-import { ArrowUpRight, BookOpen, ExternalLink, RefreshCw, X } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Check, Copy, ExternalLink, RefreshCw, X } from 'lucide-react';
 import { Link } from 'wouter';
 import {
   getGetBriefingQueryKey,
@@ -101,6 +101,7 @@ export function BriefingPage() {
   const refreshMutation = useRefreshBriefing();
   const [refreshStatus, setRefreshStatus] = useState<'updated' | 'error' | null>(null);
   const [activeSegmentId, setActiveSegmentId] = useState<string | null>(null);
+  const [shareStatus, setShareStatus] = useState<'copied' | 'error' | null>(null);
   const briefing = briefingQuery.data;
 
   const allStories = useMemo(
@@ -123,6 +124,39 @@ export function BriefingPage() {
           return bTime - aTime;
         })
     : [];
+
+  const copyBriefing = async () => {
+    if (!briefing) return;
+    const sections = briefing.narrativeSegments.map((segment, index) => {
+      const sources = [...new Set(segment.sourceArticleIds)]
+        .map((id) => sourceById.get(id))
+        .filter((source): source is BriefingSource => Boolean(source));
+      const sourceLines = sources.map((source) => `- ${source.title} — ${source.source}\n  ${source.url}`);
+      return [
+        `${index + 1}. ${segment.topic.toUpperCase()}`,
+        segment.text,
+        ...(sourceLines.length ? ['', 'Sources:', ...sourceLines] : []),
+      ].join('\n');
+    });
+    const alsoHappening = briefing.alsoHappening.map((story) =>
+      `• ${story.title}\n${story.summary}\nWhy it matters: ${story.whyItMatters}`,
+    );
+    const text = [
+      'SIGNAL — THE DAY, IN PERSPECTIVE',
+      new Date(briefing.generatedAt).toLocaleString(),
+      '',
+      ...sections.flatMap((section) => [section, '']),
+      ...(alsoHappening.length ? ['ALSO IN THE NEWS', '', ...alsoHappening] : []),
+      '',
+      'A source-linked briefing from Signal.',
+    ].join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      setShareStatus('copied');
+    } catch {
+      setShareStatus('error');
+    }
+  };
 
   const refreshBriefing = async () => {
     setRefreshStatus(null);
@@ -151,6 +185,18 @@ export function BriefingPage() {
         <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2">
           {refreshStatus === 'updated' ? <span className="text-[10px] text-muted-foreground" role="status">Updated just now</span> : null}
           {refreshStatus === 'error' ? <span className="max-w-[230px] text-[10px] leading-4 text-muted-foreground" role="alert">Could not refresh. Your previous briefing is unchanged.</span> : null}
+          {shareStatus === 'error' ? <span className="text-[10px] text-muted-foreground" role="alert">Could not copy. Check clipboard permissions.</span> : null}
+          {briefing?.narrativeSegments?.length ? (
+            <button
+              type="button"
+              onClick={copyBriefing}
+              className="inline-flex min-h-9 items-center justify-center gap-2 border border-border px-3 py-2 text-[11px] text-muted-foreground hover:border-primary hover:text-foreground"
+              data-testid="button-share-briefing"
+            >
+              {shareStatus === 'copied' ? <Check size={13} /> : <Copy size={13} />}
+              {shareStatus === 'copied' ? 'Copied briefing' : 'Share briefing'}
+            </button>
+          ) : null}
           <button
             type="button"
             onClick={refreshBriefing}
