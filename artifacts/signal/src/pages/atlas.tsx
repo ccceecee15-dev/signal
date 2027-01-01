@@ -6,7 +6,7 @@ import { Eyebrow, formatPublishedTime } from '../components/SignalUI';
 import { DeepDiveButton } from '../components/DeepDive';
 
 type Signal={id:string;title:string;url:string;source:string;publishedAt:string|null;kind:'reporting'|'conversation';region:string;lat:number;lon:number;issueId:string;excerpt?:string};
-type Issue={id:string;name:string;region:string;lat:number;lon:number;summary:string;reportCount:number;contextReportCount:number;conversationCount:number};
+type Issue={id:string;name:string;region:string;lat:number;lon:number;summary:string;reportCount:number;contextReportCount:number;conversationCount:number;activeStoryCount?:number};
 type Story={id:string;title:string;locationId:string;firstSeenAt:string;lastSeenAt:string;firstPublishedAt:string|null;lastPublishedAt:string|null;articleIds:string[];sourceCount:number;status:'active'|'persistent'|'cooling'};
 type Snapshot={generatedAt:string|null;nextUpdateAt:string|null;reporting:Signal[];conversations:Signal[];stories:Story[];issues:Issue[];sources:Record<string,string>;sourceCounts:Record<string,number>;warnings:string[]};
 const empty:Snapshot={generatedAt:null,nextUpdateAt:null,reporting:[],conversations:[],stories:[],issues:[],sources:{},sourceCounts:{},warnings:[]};
@@ -34,7 +34,7 @@ export function AtlasPage(){
   useEffect(()=>{void load();},[]);
   useEffect(()=>{
     if(!mapNode.current||mapRef.current)return;
-    const map=new maplibregl.Map({container:mapNode.current,style:'https://tiles.openfreemap.org/styles/liberty',center:[20,18],zoom:1.35,minZoom:1,maxZoom:12,attributionControl:true});
+    const map=new maplibregl.Map({container:mapNode.current,style:'https://tiles.openfreemap.org/styles/liberty',center:[20,18],zoom:1.35,minZoom:1,maxZoom:12,attributionControl:false});
     map.addControl(new maplibregl.NavigationControl({showCompass:true}),'top-right');
     mapRef.current=map;
     return()=>{markersRef.current.forEach(marker=>marker.remove());markersRef.current=[];map.remove();mapRef.current=null;};
