@@ -84,7 +84,7 @@ async function gdeltSignals():Promise<AtlasSignal[]> {
 }
 async function rssSignals():Promise<AtlasSignal[]> {
   const {getNewsFeedData}=await import("./news-service");const {articles}=await getNewsFeedData(true);
-  return articles.map(article=>({id:`rss:${article.id}`,title:article.title,url:article.url,source:article.source,publishedAt:article.publishedAt,kind:"reporting" as const,region:locate(`${article.title} ${article.description??""}`).region,lat:locate(`${article.title} ${article.description??""}`).lat,lon:locate(`${article.title} ${article.description??""}`).lon,issueId:locate(`${article.title} ${article.description??""}`).id,excerpt:article.description??undefined}));
+  return articles.map(article=>({id:`rss:${article.id}`,title:article.title,url:article.url,source:article.source,publishedAt:article.publishedAt?.toISOString() ?? null,kind:"reporting" as const,region:locate(`${article.title} ${article.description??""}`).region,lat:locate(`${article.title} ${article.description??""}`).lat,lon:locate(`${article.title} ${article.description??""}`).lon,issueId:locate(`${article.title} ${article.description??""}`).id,excerpt:article.description??undefined}));
 }
 async function googleNewsSignals():Promise<AtlasSignal[]> {
   const queries=["world news","India news","India state news","India wildlife environment","India cities civic news","Asia news","Africa news","Europe news","Americas news","Middle East news"];
