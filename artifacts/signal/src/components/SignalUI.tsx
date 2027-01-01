@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
-import { Bookmark, BookmarkCheck, ChevronRight, CircleHelp, Compass, Globe2, Home, Library, Newspaper, Play, Search, Settings, Video as VideoIcon, X } from 'lucide-react';
+import { Bookmark, BookmarkCheck, ChevronRight, CircleHelp, Compass, Globe2, Home, Library, Newspaper, Play, Search, Settings, Video as VideoIcon, X, BookOpen } from 'lucide-react';
 import { formatDistanceToNowStrict } from 'date-fns';
 import type { NewsArticle, NewsCategory } from '@workspace/api-client-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -25,7 +25,7 @@ export function Shell({children,savedCount}:{children:ReactNode;savedCount:numbe
     { href:'/briefing', label:'Briefing', icon:Newspaper },
     { href:'/atlas', label:'Atlas', icon:Globe2 },
     { href:'/news', label:'News', icon:Compass },
-    { href:'/videos', label:'Videos', icon:VideoIcon },
+    { href:'/learning', label:'Learning', icon:BookOpen },
     { href:'/channels', label:'Channels', icon:Library },
     { href:'/saved', label:'Saved', icon:Bookmark },
   ];
@@ -35,8 +35,8 @@ export function Shell({children,savedCount}:{children:ReactNode;savedCount:numbe
       <Link href="/" className="mb-12 flex items-center gap-3 px-2" data-testid="link-brand"><span className="grid h-8 w-8 place-items-center rounded-[3px] bg-primary text-primary-foreground"><span className="h-[14px] w-[14px] rotate-45 border-[1.5px] border-current"/></span><span className="text-[19px] font-semibold tracking-[-.055em]">signal<span className="text-primary">.</span></span></Link>
       <nav className="space-y-1" aria-label="Main navigation">
         <Link href="/" data-testid="nav-home" className={`sidebar-link flex items-center gap-3 rounded-[3px] px-3 py-[10px] text-[13px] ${location==='/'?'bg-[hsl(var(--sidebar-accent))] font-semibold text-foreground':'text-muted-foreground hover:text-foreground'}`}><Home size={16} strokeWidth={1.7}/>Home</Link>
-        <p className="mb-2 mt-7 px-3 text-[10px] font-semibold uppercase tracking-[.16em] text-muted-foreground">Watch</p>
-        {[{href:'/videos',label:'Videos',icon:VideoIcon},{href:'/channels',label:'Channels',icon:Library}].map(item=>{const Icon=item.icon;const active=activeFor(item.href);return <Link key={item.href} href={item.href} data-testid={`nav-${item.label.toLowerCase()}`} className={`sidebar-link flex items-center gap-3 rounded-[3px] px-3 py-[10px] text-[13px] ${active?'bg-[hsl(var(--sidebar-accent))] font-semibold text-foreground':'text-muted-foreground hover:text-foreground'}`}><Icon size={16} strokeWidth={active?2:1.7}/>{item.label}</Link>})}
+        <p className="mb-2 mt-7 px-3 text-[10px] font-semibold uppercase tracking-[.16em] text-muted-foreground">Learn</p>
+        {[{href:'/learning',label:'Learning Path',icon:BookOpen},{href:'/channels',label:'Channels',icon:Library}].map(item=>{const Icon=item.icon;const active=activeFor(item.href);return <Link key={item.href} href={item.href} data-testid={`nav-${item.label.toLowerCase()}`} className={`sidebar-link flex items-center gap-3 rounded-[3px] px-3 py-[10px] text-[13px] ${active?'bg-[hsl(var(--sidebar-accent))] font-semibold text-foreground':'text-muted-foreground hover:text-foreground'}`}><Icon size={16} strokeWidth={active?2:1.7}/>{item.label}</Link>})}
         <p className="mb-2 mt-7 px-3 text-[10px] font-semibold uppercase tracking-[.16em] text-muted-foreground">Read</p>
         <Link href="/briefing" data-testid="nav-briefing" className={`sidebar-link flex items-center gap-3 rounded-[3px] px-3 py-[10px] text-[13px] ${location==='/briefing'?'bg-[hsl(var(--sidebar-accent))] font-semibold text-foreground':'text-muted-foreground hover:text-foreground'}`}><Newspaper size={16} strokeWidth={1.7}/>Your Briefing</Link>
         <Link href="/atlas" data-testid="nav-atlas" className={`sidebar-link flex items-center gap-3 rounded-[3px] px-3 py-[10px] text-[13px] ${location==='/atlas'?'bg-[hsl(var(--sidebar-accent))] font-semibold text-foreground':'text-muted-foreground hover:text-foreground'}`}><Globe2 size={16} strokeWidth={1.7}/>Atlas</Link>
@@ -50,7 +50,7 @@ export function Shell({children,savedCount}:{children:ReactNode;savedCount:numbe
     <div className="flex min-w-0 flex-1 flex-col">
       <header className="sticky top-0 z-20 flex h-[60px] items-center justify-between border-b border-border bg-background/95 px-5 md:px-10">
         <div className="flex items-center gap-3 md:hidden"><Link href="/" className="flex items-center gap-2 font-semibold tracking-tight" data-testid="mobile-brand"><span className="grid h-7 w-7 place-items-center rounded-[3px] bg-primary text-primary-foreground"><span className="h-3 w-3 rotate-45 border border-current"/></span>signal<span className="text-primary">.</span></Link></div>
-         <div className="hidden items-center gap-2 text-[11px] text-muted-foreground md:flex"><span className="h-1.5 w-1.5 rounded-full bg-primary"/>{isDetail?'Reading view':'A quieter way to keep up'}<span className="mx-1 text-border">/</span><span className="text-foreground/70">Public RSS news · demo videos</span></div>
+         <div className="hidden items-center gap-2 text-[11px] text-muted-foreground md:flex"><span className="h-1.5 w-1.5 rounded-full bg-primary"/>{isDetail?'Reading view':'A quieter way to keep up'}<span className="mx-1 text-border">/</span><span className="text-foreground/70">Public RSS news · learning path setup</span></div>
         {searchOpen&&<div className="absolute inset-x-0 top-0 z-30 flex h-[60px] items-center border-b border-border bg-background px-5 md:px-10"><Search size={17} className="mr-3 text-muted-foreground"/><input autoFocus placeholder="Search your sources…" className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground" data-testid="input-search"/><button onClick={()=>setSearchOpen(false)} aria-label="Close search" className="ml-3 p-2 text-muted-foreground" data-testid="button-close-search"><X size={17}/></button></div>}
         <div className="ml-auto flex items-center gap-3 sm:gap-4"><span className="hidden text-[11px] text-muted-foreground sm:inline" data-testid="text-current-date">{new Intl.DateTimeFormat('en',{weekday:'short',month:'short',day:'numeric'}).format(new Date())}</span><span className="hidden h-5 w-px bg-border sm:block"/><button onClick={()=>setSearchOpen(!searchOpen)} aria-label="Search" className="flex items-center gap-2 text-muted-foreground hover:text-foreground" data-testid="button-search"><Search size={17}/><span className="hidden text-[12px] sm:inline">Search</span><kbd className="hidden rounded-[2px] border border-border px-1.5 py-0.5 text-[10px] sm:inline">⌘ K</kbd></button><span className="hidden h-5 w-px bg-border sm:block"/><button onClick={()=>setLocation('/settings')} className="text-muted-foreground hover:text-foreground" aria-label="Help and preferences" data-testid="button-help"><CircleHelp size={17}/></button></div>
       </header>
