@@ -143,7 +143,7 @@ export function BriefingPage() {
     );
     const text = [
       'SIGNAL — THE DAY, IN PERSPECTIVE',
-      new Date(briefing.generatedAt).toLocaleString(),
+      briefing.generatedAt ? new Date(briefing.generatedAt).toLocaleString() : 'Time unavailable',
       '',
       ...sections.flatMap((section) => [section, '']),
       ...(alsoHappening.length ? ['ALSO IN THE NEWS', '', ...alsoHappening] : []),
