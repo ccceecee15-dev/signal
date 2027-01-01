@@ -82,9 +82,9 @@ export async function getDeepDive(input: { articleId?: string; atlasStoryId?: st
     if (!article) throw new Error("This article is no longer available in the current news feeds.");
     title = article.title;
     seed = articleEvidence(article, "Starting article");
-    cacheKey = linkedStory ? `atlas:${linkedStory.id}` : `article:${article.id}`;
     const signals = atlas?.reporting ?? [];
     const linkedStory = atlas?.stories.find(story => story.articleIds.includes(`rss:${article.id}`) || story.articleIds.includes(article.id));
+    cacheKey = linkedStory ? `atlas:${linkedStory.id}` : `article:${article.id}`;
     const relevant = linkedStory ? signals.filter(signal => linkedStory.articleIds.includes(signal.id)) : signals.filter(signal => signal.kind === "reporting" && similarity(title, signal.title) >= 0.45);
     related = relevant.filter(signal => signal.url !== article.url).slice(0, MAX_EVIDENCE - 1).map(signal => atlasEvidence(signal, "Related reporting"));
     const feed = await getNewsFeedData();
