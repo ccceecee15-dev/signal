@@ -119,6 +119,7 @@ export interface BriefingNarrativeSegment {
 }
 
 export interface BriefingResponse {
+  narrativeSegments: BriefingNarrativeSegment[];
   /** @nullable */
   generatedAt: string | null;
   topStories: BriefingStory[];
