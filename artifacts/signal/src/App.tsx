@@ -12,6 +12,7 @@ import { BriefingPage } from './pages/briefing';
 import { AtlasPage } from './pages/atlas';
 import { NewsPage, StoryPage } from './pages/news';
 import { VideoPage, VideosPage } from './pages/videos';
+import { LearningPathPage } from './pages/learning-path';
 import { ChannelsPage, SavedPage, SettingsPage } from './pages/library';
 
 const queryClient = new QueryClient();
@@ -32,6 +33,7 @@ function App() {
       <Route path="/news" component={()=><NewsPage saved={savedStories} toggle={toggleStory}/>} />
       <Route path="/news/category/:category" component={()=><NewsPage saved={savedStories} toggle={toggleStory}/>} />
       <Route path="/news/:storyId" component={()=><StoryPage saved={savedStories} toggle={toggleStory}/>} />
+      <Route path="/learning" component={LearningPathPage} />
       <Route path="/videos" component={()=><VideosPage saved={savedVideos} toggle={toggleVideo} watched={watched} toggleWatched={toggleWatched}/>} />
       <Route path="/videos/:videoId" component={()=><VideoPage saved={savedVideos} toggle={toggleVideo} watched={watched} toggleWatched={toggleWatched}/>} />
       <Route path="/channels" component={ChannelsPage} />
