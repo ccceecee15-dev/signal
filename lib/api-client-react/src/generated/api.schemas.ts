@@ -124,7 +124,6 @@ export interface BriefingResponse {
   generatedAt: string | null;
   topStories: BriefingStory[];
   alsoHappening: BriefingStory[];
-  narrativeSegments: BriefingNarrativeSegment[];
 }
 
 export interface ApiError {
