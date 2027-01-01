@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { DeepDiveButton } from '../components/DeepDive';
 import { Link, useLocation, useParams } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query';
 import { Bookmark, BookmarkCheck, ChevronLeft, ExternalLink, RefreshCw } from 'lucide-react';
@@ -223,6 +224,8 @@ export function StoryPage({ saved, toggle }: NewsActions) {
         <h1 className="serif mt-5 max-w-[800px] text-[38px] leading-[1.06] md:text-[54px]" data-testid="heading-story">
           {article.title}
         </h1>
+        <div className="mt-5"><DeepDiveButton articleId={article.id} /></div>
+
         <div className="mt-5 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground" data-testid="text-story-reading-meta">
           <a href={article.sourceUrl} target="_blank" rel="noreferrer" className="hover:text-primary">
             {article.source}

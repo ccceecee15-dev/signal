@@ -274,6 +274,20 @@ components:
         - sources
         - firstPublishedAt
         - updatedAt
+    BriefingNarrativeSegment:
+      type: object
+      properties:
+        id:
+          type: string
+        text:
+          type: string
+        topic:
+          type: string
+        sourceArticleIds:
+          type: array
+          items:
+            type: string
+      required: [id, text, topic, sourceArticleIds]
     BriefingResponse:
       type: object
       properties:
@@ -288,7 +302,11 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/BriefingStory"
-      required: [generatedAt, topStories, alsoHappening]
+        narrativeSegments:
+          type: array
+          items:
+            $ref: "#/components/schemas/BriefingNarrativeSegment"
+      required: [generatedAt, topStories, alsoHappening, narrativeSegments]
     ApiError:
       type: object
       properties:

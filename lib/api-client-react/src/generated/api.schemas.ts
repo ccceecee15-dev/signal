@@ -111,7 +111,15 @@ export interface BriefingStory {
   updatedAt: string;
 }
 
+export interface BriefingNarrativeSegment {
+  id: string;
+  text: string;
+  topic: string;
+  sourceArticleIds: string[];
+}
+
 export interface BriefingResponse {
+  narrativeSegments: BriefingNarrativeSegment[];
   /** @nullable */
   generatedAt: string | null;
   topStories: BriefingStory[];

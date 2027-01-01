@@ -94,7 +94,7 @@ async function refreshFeeds(): Promise<NewsFeedData> {
   const articlesById = new Map<string, NewsArticle>();
   const failures: NewsFeedFailure[] = [];
   for (const result of results) {
-    if ("failure" in result) {
+    if (result.failure) {
       failures.push(result.failure);
       continue;
     }
@@ -106,8 +106,8 @@ async function refreshFeeds(): Promise<NewsFeedData> {
   }
 
   const articles = [...articlesById.values()].sort((a, b) => {
-    const aTime = a.publishedAt ? Date.parse(a.publishedAt) : 0;
-    const bTime = b.publishedAt ? Date.parse(b.publishedAt) : 0;
+    const aTime = a.publishedAt ? a.publishedAt.getTime() : 0;
+    const bTime = b.publishedAt ? b.publishedAt.getTime() : 0;
     return bTime - aTime;
   });
 

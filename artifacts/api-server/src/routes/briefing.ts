@@ -1,7 +1,6 @@
 import { Router, type IRouter } from "express";
 import {
-  GetBriefingResponse,
-  RefreshBriefingResponse,
+  NarrativeBriefingResponseSchema,
 } from "@workspace/api-zod";
 import { getNewsFeedData } from "../services/news-service";
 import {
@@ -9,25 +8,27 @@ import {
   BriefingProviderError,
 } from "../services/briefing-provider";
 import { briefingService } from "../services/briefing-service";
+import { readAtlasSnapshot } from "../services/atlas-service";
 
 const router: IRouter = Router();
 
-let latestBriefing = GetBriefingResponse.parse({
+let latestBriefing = NarrativeBriefingResponseSchema.parse({
   generatedAt: null,
   topStories: [],
   alsoHappening: [],
+  narrativeSegments: [],
 });
 let refreshInFlight: Promise<typeof latestBriefing> | undefined;
 
 router.get("/briefing", (_req, res): void => {
-  res.json(GetBriefingResponse.parse(latestBriefing));
+  res.json(NarrativeBriefingResponseSchema.parse(latestBriefing));
 });
 
 router.post("/briefing/refresh", async (req, res): Promise<void> => {
   req.log.info("[Briefing] Manual refresh requested");
   if (!refreshInFlight) {
-    refreshInFlight = getNewsFeedData(true)
-      .then(({ articles }) => briefingService.generate(articles))
+    refreshInFlight = Promise.all([getNewsFeedData(true), readAtlasSnapshot()])
+      .then(([{ articles }, atlas]) => briefingService.generate(articles, atlas))
       .then((briefing) => {
         latestBriefing = briefing;
         return briefing;
@@ -35,7 +36,7 @@ router.post("/briefing/refresh", async (req, res): Promise<void> => {
   }
 
   try {
-    res.json(RefreshBriefingResponse.parse(await refreshInFlight));
+    res.json(NarrativeBriefingResponseSchema.parse(await refreshInFlight));
   } catch (error) {
     req.log.error({ err: error }, "[Briefing] Refresh failed");
     const statusCode =

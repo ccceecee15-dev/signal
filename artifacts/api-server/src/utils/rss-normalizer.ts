@@ -153,7 +153,7 @@ function imageUrlFor(item: XmlRecord, baseUrl: string): string | undefined {
   return imageMatch ? normalizeUrl(imageMatch[1], baseUrl) : undefined;
 }
 
-function publishedAtFor(item: XmlRecord, isAtom: boolean): string | null {
+function publishedAtFor(item: XmlRecord, isAtom: boolean): Date | null {
   const rawDate = nodeText(
     isAtom
       ? item.published || item.updated
@@ -162,7 +162,7 @@ function publishedAtFor(item: XmlRecord, isAtom: boolean): string | null {
   if (!rawDate) return null;
 
   const timestamp = Date.parse(rawDate);
-  return Number.isFinite(timestamp) ? new Date(timestamp).toISOString() : null;
+  return Number.isFinite(timestamp) ? new Date(timestamp) : null;
 }
 
 function stableArticleId(source: string, title: string, url: string): string {
